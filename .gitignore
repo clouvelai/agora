@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.temp
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.agora/logs/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
