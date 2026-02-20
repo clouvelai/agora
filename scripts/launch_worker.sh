@@ -14,16 +14,19 @@ TASK_FILE="${2:-}"
 
 [[ -z "$BRANCH_SUFFIX" ]] && { echo "Usage: $0 <branch-suffix> [task-file]"; exit 1; }
 
-WORKTREE="../agora-${BRANCH_SUFFIX}"
-BRANCH="agent/${BRANCH_SUFFIX}"
+# Map suffix to worktree dir and branch (handles mcp → agora-mcp / agent/mcp-server)
+case "$BRANCH_SUFFIX" in
+  mcp)    WORKTREE="../agora-mcp";           BRANCH="agent/mcp-server" ;;
+  *)      WORKTREE="../agora-${BRANCH_SUFFIX}"; BRANCH="agent/${BRANCH_SUFFIX}" ;;
+esac
 
 [[ -d "$WORKTREE" ]] || { echo "Worktree not found: $WORKTREE — run setup.sh first"; exit 1; }
 
 # If no task specified, pick the first pending task whose branch matches
 if [[ -z "$TASK_FILE" ]]; then
-  TASK_FILE=$(grep -rl "agent/${BRANCH_SUFFIX}" .agora/tasks/pending/ 2>/dev/null | head -1 || true)
+  TASK_FILE=$(grep -rl "${BRANCH}" .agora/tasks/pending/ 2>/dev/null | head -1 || true)
   if [[ -z "$TASK_FILE" ]]; then
-    echo "No pending tasks found for branch agent/${BRANCH_SUFFIX}"
+    echo "No pending tasks found for branch ${BRANCH}"
     echo "Available pending tasks:"
     ls .agora/tasks/pending/ 2>/dev/null || echo "  (none)"
     exit 1
@@ -89,9 +92,12 @@ cd "${WORKTREE}"
 echo "$WORKER_PROMPT" > .worker_prompt.md
 
 echo "Starting Claude Code in ${WORKTREE}..."
-echo "(Logs: $(pwd)/../agora-scripts/.agora/logs/${BRANCH_SUFFIX}.log)"
+echo "(Logs: $(pwd)/.worker.log)"
 echo ""
+
+# Unset CLAUDECODE to allow launching from within an existing Claude session
+unset CLAUDECODE 2>/dev/null || true
 
 claude --dangerously-skip-permissions \
   "$(cat .worker_prompt.md)" \
-  2>&1 | tee "$(pwd)/.agora/logs/${BRANCH_SUFFIX}.log" || true
+  2>&1 | tee ".worker.log" || true

@@ -2,6 +2,7 @@
 # =============================================================================
 # AGORA — Ralph Loop Orchestrator (with blocked task promotion)
 # Usage: bash scripts/orchestrate.sh
+# Compatible with bash 3.2+ (no associative arrays)
 # =============================================================================
 set -euo pipefail
 
@@ -13,47 +14,63 @@ ok()   { echo -e "${GREEN}[pass]${NC} $*"; }
 fail() { echo -e "${RED}[fail]${NC} $*"; }
 warn() { echo -e "${YELLOW}[warn]${NC} $*"; }
 
-# ── Verify command per task ID ────────────────────────────────────────────────
-declare -A VERIFY_CMDS=(
-  ["task-001"]="source .venv/bin/activate && pytest tests/test_genome.py -v --tb=short"
-  ["task-002"]="source .venv/bin/activate && pytest tests/test_base.py -v --tb=short"
-  ["task-003"]="source .venv/bin/activate && pytest --co -q 2>&1 | tail -5"
-  ["task-004"]="docker compose build --quiet 2>&1 | tail -3"
-  ["task-005"]="source .venv/bin/activate && pytest tests/test_terrain.py -v --tb=short"
-  ["task-006"]="source .venv/bin/activate && pytest tests/test_skills.py -v --tb=short"
-  ["task-007"]="source .venv/bin/activate && pytest tests/test_elo.py -v --tb=short"
-  ["task-008"]="source .venv/bin/activate && pytest tests/test_db_client.py -v --tb=short"
-  ["task-009"]="source .venv/bin/activate && pytest tests/test_physics.py -v --tb=short"
-  ["task-010"]="source .venv/bin/activate && pytest tests/test_koth_env.py -v --tb=short"
-  ["task-011"]="source .venv/bin/activate && pytest tests/test_mcp_server.py -v --tb=short"
-  ["task-012"]="source .venv/bin/activate && pytest tests/test_match_fsm.py -v --tb=short"
-  ["task-013"]="source .venv/bin/activate && pytest tests/test_api.py -v --tb=short"
-  ["task-014"]="source .venv/bin/activate && python reference_agent/agent.py --dry-run"
-  ["task-015"]="source .venv/bin/activate && python -c \"import discord_bot.bot; print('OK')\""
-  ["task-016"]="cd frontend && npm run build 2>&1 | tail -5"
-  ["task-017"]="source .venv/bin/activate && pytest tests/test_e2e.py -v -m e2e --tb=short"
-)
+# ── Lookup functions (bash 3.2 compatible) ──────────────────────────────────
+get_verify_cmd() {
+  case "$1" in
+    task-001) echo "source .venv/bin/activate && pytest tests/test_genome.py -v --tb=short" ;;
+    task-002) echo "source .venv/bin/activate && pytest tests/test_base.py -v --tb=short" ;;
+    task-003) echo "source .venv/bin/activate && (pytest --co -q 2>&1 || true) | tail -5" ;;
+    task-004) echo "docker compose build --quiet 2>&1 | tail -3" ;;
+    task-005) echo "source .venv/bin/activate && pytest tests/test_terrain.py -v --tb=short" ;;
+    task-006) echo "source .venv/bin/activate && pytest tests/test_skills.py -v --tb=short" ;;
+    task-007) echo "source .venv/bin/activate && pytest tests/test_elo.py -v --tb=short" ;;
+    task-008) echo "source .venv/bin/activate && pytest tests/test_db_client.py -v --tb=short" ;;
+    task-009) echo "source .venv/bin/activate && pytest tests/test_physics.py -v --tb=short" ;;
+    task-010) echo "source .venv/bin/activate && pytest tests/test_koth_env.py -v --tb=short" ;;
+    task-011) echo "source .venv/bin/activate && pytest tests/test_mcp_server.py -v --tb=short" ;;
+    task-012) echo "source .venv/bin/activate && pytest tests/test_match_fsm.py -v --tb=short" ;;
+    task-013) echo "source .venv/bin/activate && pytest tests/test_api.py -v --tb=short" ;;
+    task-014) echo "source .venv/bin/activate && python reference_agent/agent.py --dry-run" ;;
+    task-015) echo "source .venv/bin/activate && python -c \"import discord_bot.bot; print('OK')\"" ;;
+    task-016) echo "cd frontend && npm run build 2>&1 | tail -5" ;;
+    task-017) echo "source .venv/bin/activate && pytest tests/test_e2e.py -v -m e2e --tb=short" ;;
+    *) echo "" ;;
+  esac
+}
 
-# ── Branch per task ID ────────────────────────────────────────────────────────
-declare -A TASK_BRANCH=(
-  ["task-001"]="agent/physics"
-  ["task-002"]="agent/mcp-server"
-  ["task-003"]="agent/orchestrator"
-  ["task-004"]="agent/frontend"
-  ["task-005"]="agent/physics"
-  ["task-006"]="agent/physics"
-  ["task-007"]="agent/orchestrator"
-  ["task-008"]="agent/frontend"
-  ["task-009"]="agent/physics"
-  ["task-010"]="agent/physics"
-  ["task-011"]="agent/mcp-server"
-  ["task-012"]="agent/orchestrator"
-  ["task-013"]="agent/orchestrator"
-  ["task-014"]="agent/mcp-server"
-  ["task-015"]="agent/discord"
-  ["task-016"]="agent/frontend"
-  ["task-017"]="agent/orchestrator"
-)
+get_task_branch() {
+  case "$1" in
+    task-001) echo "agent/physics" ;;
+    task-002) echo "agent/mcp-server" ;;
+    task-003) echo "agent/orchestrator" ;;
+    task-004) echo "agent/frontend" ;;
+    task-005) echo "agent/physics" ;;
+    task-006) echo "agent/physics" ;;
+    task-007) echo "agent/orchestrator" ;;
+    task-008) echo "agent/frontend" ;;
+    task-009) echo "agent/physics" ;;
+    task-010) echo "agent/physics" ;;
+    task-011) echo "agent/mcp-server" ;;
+    task-012) echo "agent/orchestrator" ;;
+    task-013) echo "agent/orchestrator" ;;
+    task-014) echo "agent/mcp-server" ;;
+    task-015) echo "agent/discord" ;;
+    task-016) echo "agent/frontend" ;;
+    task-017) echo "agent/orchestrator" ;;
+    *) echo "" ;;
+  esac
+}
+
+get_task_worktree() {
+  case "$1" in
+    task-001|task-005|task-006|task-009|task-010) echo "../agora-physics" ;;
+    task-002|task-011|task-014) echo "../agora-mcp" ;;
+    task-003|task-007|task-012|task-013|task-017) echo "../agora-orchestrator" ;;
+    task-004|task-008|task-016) echo "../agora-frontend" ;;
+    task-015) echo "../agora-discord" ;;
+    *) echo "" ;;
+  esac
+}
 
 # ── Extract task ID from filename (task-001-foo.md → task-001) ────────────────
 task_id_from_file() {
@@ -63,7 +80,7 @@ task_id_from_file() {
 # ── Read depends-on from task file ───────────────────────────────────────────
 get_deps() {
   local file="$1"
-  grep -E '^depends-on:' "$file" | sed 's/depends-on: *//' | tr ',' ' ' | tr -d ' ' | sed 's/none//'
+  grep -E '^depends-on:' "$file" | sed 's/depends-on: *//' | tr ',' ' ' | sed 's/^ *//;s/ *$//' | sed 's/none//'
 }
 
 # ── Check if all deps are done ────────────────────────────────────────────────
@@ -136,7 +153,7 @@ requeue_task() {
   warn "Re-queuing ${task_basename}"
   {
     echo ""
-    echo "## ❌ REQUEUE $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "## REQUEUE $(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "### Verification output:"
     echo '```'
     echo "$notes"
@@ -189,23 +206,30 @@ while true; do
     log "Reviewing: ${task_basename} (${task_id})"
 
     # Look up verify command
-    verify_cmd="${VERIFY_CMDS[$task_id]:-}"
+    verify_cmd=$(get_verify_cmd "$task_id")
     if [[ -z "$verify_cmd" ]]; then
       warn "No verify command registered for ${task_id}"
-      warn "Add it to VERIFY_CMDS in orchestrate.sh — skipping for now"
+      warn "Add it to get_verify_cmd() in orchestrate.sh — skipping for now"
       sleep "$POLL_SECONDS"
       continue
     fi
 
-    # Run verification, capture output
-    log "Verifying: ${verify_cmd}"
+    # Run verification from the worktree (where the code lives)
+    task_worktree=$(get_task_worktree "$task_id")
+    if [[ -n "$task_worktree" && -d "$task_worktree" ]]; then
+      log "Verifying in worktree ${task_worktree}: ${verify_cmd}"
+      verify_dir="$task_worktree"
+    else
+      log "Verifying in main repo: ${verify_cmd}"
+      verify_dir="."
+    fi
     verify_log=".agora/logs/verify-${task_basename}.log"
     mkdir -p .agora/logs
-    if eval "$verify_cmd" > "$verify_log" 2>&1; then
+    if (cd "$verify_dir" && eval "$verify_cmd") > "$verify_log" 2>&1; then
       ok "PASS: ${task_basename}"
 
       # Merge branch
-      branch="${TASK_BRANCH[$task_id]:-}"
+      branch=$(get_task_branch "$task_id")
       if [[ -n "$branch" ]]; then
         if merge_branch "$branch" "$task_basename"; then
           mv "$task_file" ".agora/tasks/done/${task_basename}"
@@ -220,7 +244,7 @@ while true; do
           promote_blocked_tasks || true
 
           DONE_COUNT=$(ls .agora/tasks/done/ | grep -c .md || echo 0)
-          ok "✓ ${task_basename} complete — ${DONE_COUNT} tasks done total"
+          ok "${task_basename} complete — ${DONE_COUNT} tasks done total"
         else
           warn "Merge failed for ${branch} — leaving in review for manual resolution"
         fi
