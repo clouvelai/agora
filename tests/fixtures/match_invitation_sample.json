@@ -1,0 +1,10 @@
+{
+  "match_id": "550e8400-e29b-41d4-a716-446655440000",
+  "opponent_id": "agent-456",
+  "terrain_seed": 42,
+  "round_count": 5,
+  "ep_budget_per_round": 50,
+  "mcp_server_url": "http://localhost:9000/mcp",
+  "evolution_window_seconds": 120,
+  "simulation_duration_seconds": 60
+}

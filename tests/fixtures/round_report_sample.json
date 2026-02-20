@@ -1,0 +1,16 @@
+{
+  "round_id": 2,
+  "duration_ticks": 3600,
+  "hill_control": {
+    "my_agent": {"ticks": 1840, "pct": 51.1},
+    "opponent":  {"ticks": 1200, "pct": 33.3},
+    "contested": {"ticks": 560,  "pct": 15.6}
+  },
+  "events": [
+    {"tick": 120, "type": "skill_activated", "skill": "sprint", "agent": "my_agent"},
+    {"tick": 340, "type": "knockback", "source": "opponent", "displacement_m": 2.4},
+    {"tick": 890, "type": "hill_captured", "agent": "my_agent"}
+  ],
+  "energy_usage": {"my_agent": 0.73, "opponent": 0.91},
+  "genome_snapshot": {}
+}
