@@ -33,7 +33,7 @@ WIN_NUM=2
 for worker in "${WORKERS[@]}"; do
   tmux new-window -t "$SESSION" -n "$worker"
   tmux send-keys -t "${SESSION}:${WIN_NUM}" \
-    "cd ../agora-${worker} && echo 'Worker: ${worker}' && echo 'Run: bash ../koth/scripts/launch_worker.sh ${worker}'" \
+    "cd ../agora-${worker} && echo 'Worker: ${worker}' && echo 'Run: bash ../agora/scripts/launch_worker.sh ${worker}'" \
     Enter
   WIN_NUM=$((WIN_NUM + 1))
 done
@@ -61,7 +61,7 @@ echo "    6: main      — manual git ops"
 echo ""
 echo "  To launch a worker in its window:"
 echo "    Ctrl+b 2  (go to physics window)"
-echo "    bash ../koth/scripts/launch_worker.sh physics"
+echo "    bash ../agora/scripts/launch_worker.sh physics"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 tmux attach -t "$SESSION"

@@ -229,3 +229,4 @@ source .venv/bin/activate
 python reference_agent/agent.py --dry-run
 # Should print config and "Dry run OK"
 ```
+COMPLETE: 2026-02-20T04:14:32Z

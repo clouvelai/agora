@@ -235,3 +235,22 @@ source .venv/bin/activate
 pytest tests/test_base.py -v --tb=short
 python -c "from core.environments.base import GameEnvironment, MockEnvironment, MatchPhase; e = MockEnvironment(); assert isinstance(e, GameEnvironment); print('OK')"
 ```
+2026-02-20T03:37:14Z — moved to active
+COMPLETE: 2026-02-20T03:39:58Z
+
+## REQUEUE 2026-02-20T03:40:22Z
+### Verification output:
+```
+============================= test session starts ==============================
+platform darwin -- Python 3.13.1, pytest-9.0.2, pluggy-1.6.0 -- /Users/samuelclark/Desktop/koth/.venv/bin/python3.13
+cachedir: .pytest_cache
+rootdir: /Users/samuelclark/Desktop/koth
+plugins: anyio-4.12.1, asyncio-1.3.0, cov-7.0.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... ERROR: file or directory not found: tests/test_base.py
+
+collected 0 items
+
+============================ no tests ran in 0.01s =============================
+```
+### Fix the above issues and re-submit to .agora/tasks/review/

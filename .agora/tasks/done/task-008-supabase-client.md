@@ -177,3 +177,4 @@ Supabase client. Do NOT make real network calls. Cover:
 ```bash
 source .venv/bin/activate && pytest tests/test_db_client.py -v --tb=short
 ```
+COMPLETE: 2026-02-20T03:46:21Z

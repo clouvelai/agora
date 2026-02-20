@@ -4,8 +4,80 @@ import json
 import asyncio
 import pytest
 from fastmcp import FastMCP
-from core.environments.base import MockEnvironment, MatchPhase
+from core.environments.base import (
+    GameEnvironment, MCPTool, MCPToolResult, MatchPhase, ToolUnavailableError,
+)
 from core.mcp_server.server import build_mcp_server
+
+
+# ── Local MockEnvironment (implements GameEnvironment protocol) ───────────────
+
+class MockEnvironment:
+    """Minimal mock that satisfies the GameEnvironment protocol for MCP tests."""
+
+    def __init__(self, agent_ids: list[str]):
+        self.agent_ids = agent_ids
+        self._phase = MatchPhase.EVOLUTION
+
+    # ── Protocol methods ─────────────────────────────────────────────────────
+
+    def get_tool_manifest(self) -> list[MCPTool]:
+        return [
+            MCPTool(
+                name="get_character_genome",
+                description="Get genome",
+                input_schema={"type": "object", "properties": {}},
+            ),
+            MCPTool(
+                name="get_round_report",
+                description="Get round report",
+                input_schema={
+                    "type": "object",
+                    "properties": {"round_id": {"type": "integer"}},
+                    "required": ["round_id"],
+                },
+            ),
+            MCPTool(
+                name="commit_evolution",
+                description="Commit evolution",
+                input_schema={"type": "object", "properties": {}},
+            ),
+        ]
+
+    def handle_tool_call(self, tool_name: str, args: dict, agent_id: str) -> MCPToolResult:
+        if self._phase == MatchPhase.SIMULATION:
+            raise ToolUnavailableError(tool_name, retry_after=30.0)
+
+        if tool_name == "get_character_genome":
+            return MCPToolResult.ok({
+                "morphology": {}, "locomotion": {}, "skills": {}, "behavior_weights": {},
+            })
+        elif tool_name == "get_round_report":
+            return MCPToolResult.ok({
+                "round_id": args.get("round_id", 0),
+                "hill_control": 0.5,
+                "events": [],
+                "energy_usage": 100,
+            })
+        elif tool_name == "commit_evolution":
+            return MCPToolResult.ok({"committed": True})
+        else:
+            return MCPToolResult.error(f"Unknown tool: {tool_name}")
+
+    def get_state(self, agent_id: str) -> dict:
+        return {"mock": True, "phase": self._phase.value}
+
+    def get_resource(self, uri: str, agent_id: str) -> str:
+        return json.dumps({"mock": True, "uri": uri})
+
+    def tick(self, dt: float) -> None:
+        pass
+
+    def is_terminal(self) -> tuple[bool, str | None]:
+        return False, None
+
+    def get_evolution_prompt(self, agent_id: str) -> str:
+        return f"Strategic briefing for {agent_id}. Evolve wisely."
 
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────

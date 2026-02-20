@@ -285,3 +285,4 @@ Cover:
 source .venv/bin/activate && pytest tests/test_physics.py -v --tb=short -m "not integration"
 source .venv/bin/activate && pytest tests/test_physics.py -v --tb=short -m integration  # if pybullet available
 ```
+COMPLETE: 2026-02-20T03:49:40Z

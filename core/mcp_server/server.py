@@ -43,15 +43,15 @@ async def {tool_name}({all_params}) -> str:
 
     def _dispatch(kwargs: dict) -> str:
         try:
-            result = env.handle_tool_call(tool_name, kwargs)
-            if result.is_error:
-                return json.dumps({"error": result.error_msg})
-            return json.dumps(result.content)
+            result = env.handle_tool_call(tool_name, kwargs, agent_id)
+            if not result.success:
+                return json.dumps(result.data)
+            return json.dumps(result.data)
         except ToolUnavailableError as e:
             return json.dumps({
                 "error": "tools_unavailable_during_simulation",
                 "tool": e.tool_name,
-                "available_in_seconds": e.available_in_seconds,
+                "available_in_seconds": e.retry_after,
             })
         except Exception as e:
             return json.dumps({"error": str(e)})

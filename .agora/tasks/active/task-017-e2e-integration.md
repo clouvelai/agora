@@ -133,3 +133,4 @@ minimal implementations (all methods return placeholder data).
 source .venv/bin/activate && pytest tests/test_e2e.py -v -m e2e --tb=short
 # Both tests must pass (or negotiation test skips gracefully)
 ```
+2026-02-20T04:24:00Z — moved to active

@@ -38,3 +38,17 @@
 ### 2026-02-20T03:49:52Z — MERGED: task-008-supabase-client.md
 
 ### 2026-02-20T03:53:23Z — MERGED: task-009-physics-engine.md
+
+### 2026-02-20T04:11:49Z — MERGED: task-011-mcp-server.md
+
+### 2026-02-20T04:13:50Z — MERGED: task-012-match-fsm.md
+
+### 2026-02-20T04:15:50Z — MERGED: task-014-reference-agent.md
+
+### 2026-02-20T04:19:51Z — MERGED: task-013-rest-api.md
+
+### 2026-02-20T04:22:52Z — MERGED: task-015-discord-bot.md
+
+### 2026-02-20T04:23:23Z — MERGED: task-016-spectator-frontend.md
+
+### 2026-02-20T04:26:24Z — MERGED: task-017-e2e-integration.md

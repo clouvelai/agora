@@ -95,3 +95,4 @@ def outcome_from_control_pct(agent_a_pct: float, agent_b_pct: float) -> float:
 ```bash
 source .venv/bin/activate && pytest tests/test_elo.py -v --tb=short
 ```
+COMPLETE: 2026-02-20T03:43:35Z
