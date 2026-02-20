@@ -1,6 +1,5 @@
 from __future__ import annotations
 import uuid
-from typing import Any
 from datetime import datetime
 from supabase import create_client, Client
 from pydantic import BaseModel
@@ -58,10 +57,13 @@ class AgoraDB:
 
     async def update_agent_elo(self, agent_id: str, new_elo: float,
                                 won: bool | None) -> None:
+        agent = await self.get_agent(agent_id)
+        if not agent:
+            return
         update: dict = {"elo": new_elo}
-        if won is True:   update["wins"]   = self._increment("wins")
-        if won is False:  update["losses"] = self._increment("losses")
-        if won is None:   update["draws"]  = self._increment("draws")
+        if won is True:    update["wins"] = agent.wins + 1
+        elif won is False: update["losses"] = agent.losses + 1
+        elif won is None:  update["draws"] = agent.draws + 1
         self._client.table("agents").update(update).eq("id", agent_id).execute()
 
     async def get_leaderboard(self, limit: int = 20) -> list[AgentRow]:
@@ -136,7 +138,3 @@ class AgoraDB:
             "delta": after - before,
         }).execute()
 
-    def _increment(self, column: str) -> Any:
-        # Supabase increment via raw expression — adjust if supabase-py version differs
-        from postgrest import APIResponse
-        return {"increment": 1}  # placeholder: actual implementation uses rpc or read-modify-write

@@ -144,15 +144,13 @@ class TestStateTransitions:
 
         # Verify state transition calls to db
         status_calls = [call.args[1] for call in db.update_match_status.call_args_list]
-        assert "draft" in status_calls
-        assert "running" in status_calls
+        assert "active" in status_calls
         assert "complete" in status_calls
 
-        # Verify order: draft comes before running, running before complete
-        draft_idx = status_calls.index("draft")
-        running_idx = status_calls.index("running")
+        # Verify order: active comes before complete
+        active_idx = status_calls.index("active")
         complete_idx = status_calls.index("complete")
-        assert draft_idx < running_idx < complete_idx
+        assert active_idx < complete_idx
 
     async def test_initial_state_is_queued(self):
         """Orchestrator starts in QUEUED state."""

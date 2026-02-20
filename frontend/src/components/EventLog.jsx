@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react'
 
 const EVENT_COLORS = {
-  skill_activation: 'text-purple-400',
+  skill_activated: 'text-purple-400',
   knockback: 'text-orange-400',
   hill_capture: 'text-emerald-400',
   damage: 'text-rose-400',

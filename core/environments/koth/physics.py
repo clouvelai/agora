@@ -99,7 +99,7 @@ class PhysicsSimulation:
                 p.GEOM_SPHERE, radius=0.4,
                 physicsClientId=self._physics_id,
             ),
-            basePosition=[x, 0.5, z],
+            basePosition=[x, z, 0.5],
             physicsClientId=self._physics_id,
         )
         return body_id
@@ -115,7 +115,7 @@ class PhysicsSimulation:
             body = p.createMultiBody(
                 baseMass=0,  # static
                 baseCollisionShapeIndex=shape,
-                basePosition=[obs.x, obs.height / 2, obs.z],
+                basePosition=[obs.x, obs.z, obs.height / 2],
                 physicsClientId=self._physics_id,
             )
             obstacle_ids.append(body)
@@ -135,8 +135,8 @@ class PhysicsSimulation:
             body_id, physicsClientId=self._physics_id,
         )
         dx = target_x - pos[0]
-        dz = target_z - pos[2]
-        dist = math.sqrt(dx * dx + dz * dz)
+        dy = target_z - pos[1]  # terrain z maps to PyBullet Y
+        dist = math.sqrt(dx * dx + dy * dy)
 
         if dist < 0.1:
             return 0.0
@@ -144,10 +144,10 @@ class PhysicsSimulation:
         # Scale force by genome speed parameter and speed_mult from skills
         max_force = genome.locomotion.speed * speed_mult * 80.0  # Newtons
         fx = (dx / dist) * max_force
-        fz = (dz / dist) * max_force
+        fy = (dy / dist) * max_force
 
         p.applyExternalForce(
-            body_id, -1, [fx, 0, fz], [0, 0, 0], p.WORLD_FRAME,
+            body_id, -1, [fx, fy, 0], [0, 0, 0], p.WORLD_FRAME,
             physicsClientId=self._physics_id,
         )
         return min(1.0, max_force / 80.0)
@@ -162,8 +162,8 @@ class PhysicsSimulation:
         )
 
         hill_dx = pos[0] - hill.center_x
-        hill_dz = pos[2] - hill.center_z
-        hill_dist = math.sqrt(hill_dx ** 2 + hill_dz ** 2)
+        hill_dy = pos[1] - hill.center_z  # terrain z maps to PyBullet Y
+        hill_dist = math.sqrt(hill_dx ** 2 + hill_dy ** 2)
         on_hill = hill_dist <= hill.radius
 
         contacts = p.getContactPoints(
@@ -208,7 +208,7 @@ class PhysicsSimulation:
 
             opp_dist_a = math.sqrt(
                 (state_a.position[0] - state_b.position[0]) ** 2
-                + (state_a.position[2] - state_b.position[2]) ** 2
+                + (state_a.position[1] - state_b.position[1]) ** 2
             )
 
             # Fire skills
@@ -241,12 +241,12 @@ class PhysicsSimulation:
                         self._body_a, physicsClientId=self._physics_id,
                     )
                     dx = pos_b[0] - pos_a[0]
-                    dz = pos_b[2] - pos_a[2]
-                    dist = max(0.1, math.sqrt(dx * dx + dz * dz))
+                    dy = pos_b[1] - pos_a[1]
+                    dist = max(0.1, math.sqrt(dx * dx + dy * dy))
                     p.applyExternalForce(
                         self._body_b, -1,
-                        [eff.knockback_force * dx / dist, 0,
-                         eff.knockback_force * dz / dist],
+                        [eff.knockback_force * dx / dist,
+                         eff.knockback_force * dy / dist, 0],
                         [0, 0, 0], p.WORLD_FRAME,
                         physicsClientId=self._physics_id,
                     )
@@ -260,12 +260,12 @@ class PhysicsSimulation:
                         self._body_b, physicsClientId=self._physics_id,
                     )
                     dx = pos_a[0] - pos_b[0]
-                    dz = pos_a[2] - pos_b[2]
-                    dist = max(0.1, math.sqrt(dx * dx + dz * dz))
+                    dy = pos_a[1] - pos_b[1]
+                    dist = max(0.1, math.sqrt(dx * dx + dy * dy))
                     p.applyExternalForce(
                         self._body_a, -1,
-                        [eff.knockback_force * dx / dist, 0,
-                         eff.knockback_force * dz / dist],
+                        [eff.knockback_force * dx / dist,
+                         eff.knockback_force * dy / dist, 0],
                         [0, 0, 0], p.WORLD_FRAME,
                         physicsClientId=self._physics_id,
                     )

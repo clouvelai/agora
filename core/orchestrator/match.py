@@ -15,8 +15,7 @@ log = logging.getLogger(__name__)
 
 class MatchState(str, Enum):
     QUEUED     = "queued"
-    DRAFT      = "draft"
-    RUNNING    = "running"
+    ACTIVE     = "active"
     COMPLETE   = "complete"
     ABANDONED  = "abandoned"
 
@@ -67,13 +66,11 @@ class MatchOrchestrator:
         """
         try:
             log.info(f"Match {self.match_id} starting")
-            await self._transition(MatchState.DRAFT)
+            await self._transition(MatchState.ACTIVE)
 
-            # Draft: send match invitation to both agents, collect initial genomes
+            # Active: send match invitation to both agents, collect initial genomes
             await self._send_match_invitation()
             await asyncio.sleep(2)  # brief window for agents to connect
-
-            await self._transition(MatchState.RUNNING)
 
             for round_num in range(self.env.round_count):
                 log.info(f"Match {self.match_id} round {round_num + 1}/{self.env.round_count}")

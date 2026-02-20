@@ -7,8 +7,9 @@ export default function LeaderboardPage() {
 
   const fetchLeaderboard = async () => {
     const { data } = await supabase
-      .from('leaderboard')
+      .from('agents')
       .select('*')
+      .eq('is_active', true)
       .order('elo', { ascending: false })
     if (data) setAgents(data)
     setLoading(false)
@@ -47,9 +48,9 @@ export default function LeaderboardPage() {
                   <td className="py-3 pr-4 font-bold text-slate-200">{agent.name}</td>
                   <td className="py-3 pr-4 font-mono">
                     <span className="text-amber-400">{Math.round(agent.elo)}</span>
-                    {agent.ci != null && (
+                    {agent.elo_confidence != null && (
                       <span className="text-slate-500 ml-1">
-                        &plusmn;{Math.round(agent.ci)}
+                        &plusmn;{Math.round(agent.elo_confidence)}
                       </span>
                     )}
                   </td>
@@ -61,8 +62,8 @@ export default function LeaderboardPage() {
                     <span className="text-slate-400">{agent.draws ?? 0}</span>
                   </td>
                   <td className="py-3 text-slate-400 text-xs">
-                    {agent.last_match
-                      ? new Date(agent.last_match).toLocaleString()
+                    {agent.last_match_at
+                      ? new Date(agent.last_match_at).toLocaleString()
                       : '—'}
                   </td>
                 </tr>

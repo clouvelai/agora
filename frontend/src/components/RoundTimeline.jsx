@@ -7,17 +7,24 @@ export default function RoundTimeline({ rounds = [], currentRound = 0 }) {
       <div className="flex items-center gap-1 overflow-x-auto">
         {rounds.map((round, i) => {
           const isActive = i === currentRound
+          const aPct = round.agent_a_control_pct ?? 0
+          const bPct = round.agent_b_control_pct ?? 0
+          let winner = null
+          if (aPct > bPct + 1) winner = 'A'
+          else if (bPct > aPct + 1) winner = 'B'
+          else winner = 'draw'
+
           let bgColor = 'bg-slate-700'
-          if (round.winner === 'A') bgColor = 'bg-cyan-500'
-          else if (round.winner === 'B') bgColor = 'bg-rose-500'
-          else if (round.winner === 'draw') bgColor = 'bg-yellow-500'
+          if (winner === 'A') bgColor = 'bg-cyan-500'
+          else if (winner === 'B') bgColor = 'bg-rose-500'
+          else if (winner === 'draw') bgColor = 'bg-yellow-500'
 
           return (
             <div
-              key={round.round_number ?? i}
+              key={round.round_num ?? i}
               className={`flex-shrink-0 w-8 h-8 rounded flex items-center justify-center text-xs font-mono
                 ${bgColor} ${isActive ? 'ring-2 ring-white' : ''}`}
-              title={`Round ${i + 1}: ${round.winner || 'pending'}`}
+              title={`Round ${i + 1}: ${winner}`}
             >
               {i + 1}
             </div>

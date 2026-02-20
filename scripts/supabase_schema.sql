@@ -108,3 +108,12 @@ create policy "service full access matches"        on matches        using (auth
 create policy "service full access rounds"         on rounds         using (auth.role() = 'service_role');
 create policy "service full access genome_history" on genome_history using (auth.role() = 'service_role');
 create policy "service full access elo_history"    on elo_history    using (auth.role() = 'service_role');
+
+-- ── Realtime ────────────────────────────────────────────────────────────────
+-- Enable full replica identity for Realtime change events
+alter table rounds  replica identity full;
+alter table matches replica identity full;
+
+-- Add tables to Supabase Realtime publication
+alter publication supabase_realtime add table rounds;
+alter publication supabase_realtime add table matches;
