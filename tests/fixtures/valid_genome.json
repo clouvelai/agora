@@ -1,0 +1,21 @@
+{
+  "morphology": {
+    "limb_count": 4,
+    "limb_lengths": [1.0, 1.0, 0.8, 0.8],
+    "mass_ratios": [0.3, 0.3, 0.2, 0.2],
+    "joint_stiffness": 0.5
+  },
+  "locomotion": {
+    "gait": "quadruped",
+    "speed": 0.5,
+    "hill_aggressiveness": 0.5,
+    "recovery_speed": 0.5
+  },
+  "skills": ["sprint", "ground_anchor", null],
+  "behavior_weights": {
+    "hill_seek": 0.4,
+    "hill_hold": 0.3,
+    "opponent_disrupt": 0.2,
+    "self_preserve": 0.1
+  }
+}
